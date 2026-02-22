@@ -104,3 +104,35 @@ export const borrarTareas = async (req, res) => {
   }
 };
 
+export const actualizarEstado = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { estado } = req.body;
+
+    // Valida que el estado sea uno de los permitidos (enum)
+    const estadosValidos = ["pendiente", "en_proceso", "bloqueada", "completada", "cancelada"];
+    if (!estadosValidos.includes(estado)) {
+      return res.status(400).json({ mensaje: "Estado no válido" });
+    }
+
+    // Busca y actualizar en un solo paso
+    const tareaActualizada = await tarea.findByIdAndUpdate(
+      id,
+      { estado: estado },
+      { new: true } 
+    );
+
+    if (!tareaActualizada) {
+      return res.status(404).json({ mensaje: "Tarea no encontrada" });
+    }
+
+    res.status(200).json({
+      mensaje: "Estado actualizado correctamente",
+      tarea: tareaActualizada
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error al actualizar el estado de la tarea" });
+  }
+};
