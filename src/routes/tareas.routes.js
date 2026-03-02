@@ -9,6 +9,7 @@ import {
   listarTareas,
   obtenerTareas,
   filtrarTareas,
+  actualizarEstado,
 } from "../controllers/tareas.controler.js";
 
 const router = Router();
@@ -16,7 +17,7 @@ const router = Router();
 // Rutas para la raíz "/"
 router
   .route("/")
-  .get(listarTareas)
+  .get(validarToken, listarTareas)
   .post(validarToken, validarTareas, crearTarea);
 
 // Ruta para filtros 
@@ -27,6 +28,7 @@ router
   .route("/:id")
   .get(validarIDTareas, obtenerTareas)
   .put(validarToken, validarIDTareas, validarTareas, editarTarea)
-  .delete(validarToken, validarIDTareas, borrarTareas);
+  .delete(validarToken, validarIDTareas, borrarTareas)
+  .patch(validarToken, actualizarEstado)
 
 export default router;
