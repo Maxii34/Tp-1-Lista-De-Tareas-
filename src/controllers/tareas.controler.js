@@ -29,7 +29,7 @@ export const filtrarTareas = async (req, res) => {
     const { busqueda, estado, prioridad, page = 1, limit = 10 } = req.query;
 
     const filtros = {
-      isDelete: false
+      isDelete: false,
     };
 
     if (estado) filtros.estado = estado;
@@ -38,7 +38,7 @@ export const filtrarTareas = async (req, res) => {
     if (busqueda) {
       filtros.$or = [
         { titulo: { $regex: busqueda, $options: "i" } },
-        { descripcion: { $regex: busqueda, $options: "i" } }
+        { descripcion: { $regex: busqueda, $options: "i" } },
       ];
     }
 
@@ -73,16 +73,17 @@ export const obtenerTareas = async (req, res) => {
 // Editar tarea por id
 export const editarTarea = async (req, res) => {
   try {
-    console.log(req.params.id);
     const tareaActualizada = await tarea.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true }
+      { new: true, runValidators: true },
     );
+
     if (!tareaActualizada) {
       return res.status(404).json({ mensaje: "La tarea no encontrada" });
     }
-    res.status(200).json({ mensaje: "La tarea actualizada correctamente" });
+
+    res.status(200).json(tareaActualizada);
   } catch (error) {
     console.error(error);
     res.status(500).json({ mensaje: "Error al editar la tarea." });
@@ -110,7 +111,13 @@ export const actualizarEstado = async (req, res) => {
     const { estado } = req.body;
 
     // Valida que el estado sea uno de los permitidos (enum)
-    const estadosValidos = ["pendiente", "en_proceso", "bloqueada", "completada", "cancelada"];
+    const estadosValidos = [
+      "pendiente",
+      "en_proceso",
+      "bloqueada",
+      "completada",
+      "cancelada",
+    ];
     if (!estadosValidos.includes(estado)) {
       return res.status(400).json({ mensaje: "Estado no válido" });
     }
@@ -119,7 +126,7 @@ export const actualizarEstado = async (req, res) => {
     const tareaActualizada = await tarea.findByIdAndUpdate(
       id,
       { estado: estado },
-      { new: true } 
+      { new: true },
     );
 
     if (!tareaActualizada) {
@@ -128,11 +135,12 @@ export const actualizarEstado = async (req, res) => {
 
     res.status(200).json({
       mensaje: "Estado actualizado correctamente",
-      tarea: tareaActualizada
+      tarea: tareaActualizada,
     });
-
   } catch (error) {
     console.error(error);
-    res.status(500).json({ mensaje: "Error al actualizar el estado de la tarea" });
+    res
+      .status(500)
+      .json({ mensaje: "Error al actualizar el estado de la tarea" });
   }
 };
